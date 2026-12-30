@@ -44,22 +44,26 @@ constexpr Id retire_by(Id now, Id grace) noexcept {
 // device. Bind the terminal cleanup to the original live attachment.
 template <class Port> class Reservation final {
     Port port_;
-    Id attachment_;
+    struct Right {
+        Id attachment;
+        explicit Right(Id id) noexcept : attachment(id) {}
+        Right(Right &&other) noexcept : attachment(other.take()) {}
+        [[nodiscard]] Id take() noexcept { return std::exchange(attachment, 0); }
+    };
+    Right right_;
     std::string token_;
 
   public:
     Reservation(Port port, std::string token) noexcept
-        : port_(detail::move(port)), attachment_(port_->attachment()), token_(detail::move(token)) {}
+        : port_(detail::move(port)), right_(port_->attachment()), token_(detail::move(token)) {}
     Reservation(Reservation const &) = delete;
     Reservation &operator=(Reservation const &) = delete;
-    Reservation(Reservation &&other) noexcept
-        : port_(other.port_), attachment_(std::exchange(other.attachment_, 0)),
-          token_(std::exchange(other.token_, {})) {}
+    Reservation(Reservation &&) noexcept = default;
     Reservation &operator=(Reservation &&) = delete;
     void release() noexcept {
-        auto id = std::exchange(attachment_, 0);
+        auto id = right_.take();
         if (id && port_->attachment() == id)
-            port_->settle(token_);
+            port_->settle(std::exchange(token_, {}));
     }
     ~Reservation() { release(); }
 };

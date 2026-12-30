@@ -1,6 +1,7 @@
 #include <softusb/device.hpp>
 #include <softusb/transfer.hpp>
 #include <cassert>
+#include <memory>
 #include <string>
 #include <utility>
 namespace {
@@ -72,6 +73,11 @@ void communication() {
     assert(expire(true, false) == Expiry::withdraw);
     assert(expire(true, true) == Expiry::await_late_reply);
     assert(expire(false, true) == Expiry::disconnect);
+    {
+        Reservation only(std::make_unique<Peer>(), "ticket");
+        auto terminal = detail::move(only);
+        terminal.release();
+    }
     Peer peer;
     {
         Reservation first(&peer, "ticket");
