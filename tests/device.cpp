@@ -56,6 +56,11 @@ void communication() {
     auto query = TestDevice::decode(wire::view(frame));
     assert(query && query.value.method == Ping::id && query.value.body == "echo");
     assert(!Protocol<Interface<Sample>>::decode(wire::view(frame)));
+    assert((incoming<Ping, Sample>(wire::view(frame), 7, 0)));
+    assert(!incoming<Sample>(wire::view(frame), 7, 0));
+    assert(!incoming<Ping>(wire::view(frame), 7, 1));
+    assert(!incoming<Ping>(wire::view(frame), 8, 0));
+    assert((!incoming<Method<0x101, 8>>(wire::view(frame), 7, 0)));
     frame.pop_back();
     assert(!TestDevice::decode(wire::view(frame)));
     assert(rpc::encode_request<Ping>(frame, limits, Id{7}, Id{1}, std::string("excess")) != wire::errc::ok);
