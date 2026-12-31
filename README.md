@@ -1,4 +1,4 @@
-# SoftUSB
+# Dock
 
 A C++20 protocol for attaching independent software devices using Portal typed
 RPC. A device can publish multiple interfaces on the same connection. The
@@ -6,13 +6,15 @@ driver defines each method and owns its payload semantics. No extra packet
 header, endpoint registry, worker thread, or application runtime is required.
 
 ```cpp
-#include <softusb/protocol.hpp>
-using Sample = softusb::Method<0x101, 4096>;
-using Display = softusb::Method<0x201, 1024>;
-using Device = softusb::Protocol<softusb::Interface<Sample>,
-                                 softusb::Interface<Display>>;
-static_assert(Device::supports(softusb::Descriptor::of<Sample>()));
+#include <dock/protocol.hpp>
+using Sample = dock::Method<0x101, 4096>;
+using Display = dock::Method<0x201, 1024>;
+using Device = dock::Protocol<dock::Interface<Sample>, dock::Interface<Display>>;
+static_assert(Device::supports(dock::Descriptor::of<Sample>()));
 ```
+
+When embedding Dock with CMake, use `add_subdirectory` and link the
+header-only target `dock::dock`.
 
 ## Contract
 
@@ -53,16 +55,16 @@ Jacquard transition relation and bounded restart policy. See
 ## Verification
 
 ```sh
-cmake -S . -B build -DSOFTUSB_PORTAL_INCLUDE_DIR="$PORTAL" \
-  -DSOFTUSB_JACQUARD_INCLUDE_DIR="$JACQUARD/include"
+cmake -S . -B build -DDOCK_PORTAL_INCLUDE_DIR="$PORTAL" \
+  -DDOCK_JACQUARD_INCLUDE_DIR="$JACQUARD/include"
 cmake --build build
 ctest --test-dir build --output-on-failure
 python3 scripts/check.py --jacquard "$JACQUARD" --jar "$TLA2TOOLS"
 ```
 
 For the optional strict gate use Clang 19 and set
-`SOFTUSB_LIMITED_CPP_DIR` to a Limited C++ checkout. Define
-`SOFTUSB_LIMITED_CPP` for checked consumers using the Limited C++ SDK.
+`DOCK_LIMITED_CPP_DIR` to a Limited C++ checkout. Define
+`DOCK_LIMITED_CPP` for checked consumers using the Limited C++ SDK.
 The TLC checks cover the generated lifecycle topology and bounded safety
 model. Wire validity, user callbacks, wall clock and process I/O are runtime
 obligations. The original lifecycle and Portal envelope are extracted from

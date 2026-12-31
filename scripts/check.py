@@ -23,7 +23,7 @@ def run(*argv):
 
 emitter = out / "phase"
 run(args.cxx, "-std=c++20", "-I", args.jacquard.resolve() / "include",
-    "-I", root / "include/softusb", '-DSM_DEF="plugin_service_phase.inc"',
+    "-I", root / "include/dock", '-DSM_DEF="plugin_service_phase.inc"',
     tools / "emit_tla.cpp", "-o", emitter)
 run(sys.executable, tools / "tla.py", "generate", "--emitter", emitter, "--output", spec,
     "--check", "--terminals", "{}")

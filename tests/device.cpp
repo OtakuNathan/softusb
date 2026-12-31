@@ -1,11 +1,11 @@
-#include <softusb/device.hpp>
-#include <softusb/transfer.hpp>
+#include <dock/device.hpp>
+#include <dock/transfer.hpp>
 #include <cassert>
 #include <memory>
 #include <string>
 #include <utility>
 namespace {
-using namespace softusb;
+using namespace dock;
 using Ping = Method<0x101, 4>;
 using Sample = Method<0x102, 16>;
 using TestDevice = Protocol<Interface<Ping>, Interface<Sample>>;
